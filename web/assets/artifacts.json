@@ -1,0 +1,114 @@
+{
+  "museum": {
+    "title": "Bảo tàng Số 3D — Không gian Di sản Tương tác",
+    "subtitle": "Trải nghiệm quan sát hiện vật chân thực 360° trực tiếp trên trình duyệt bằng công nghệ 3D Gaussian Splatting.",
+    "en": {
+      "title": "3D Digital Museum — Interactive Heritage Space",
+      "subtitle": "Explore photorealistic 360° artifacts directly in your browser powered by 3D Gaussian Splatting."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "mouse_7000",
+      "name": "Chuột Quang Học Kỷ Nguyên Số (BT-3D-01)",
+      "category": "Thiết kế Công nghiệp",
+      "era": "Đầu thế kỷ XXI (~2015–2025)",
+      "origin": "Bộ sưu tập Công nghệ & Đời sống Số (Bản lưu trữ mẫu)",
+      "material": "Nhựa ABS phủ nhám mịn, hợp kim & cao su tự nhiên",
+      "dimensions": "11.8 × 6.4 × 3.9 cm",
+      "realWidthCm": 12,
+      "worldWidth": 2.28,
+      "orbitTarget": [0.0, -0.40, 0.0],
+      "pedestal": {
+        "center": [0.0, 0.0, 0.0],
+        "radius": 1.85
+      },
+      "splatCount": 32353,
+      "splatUrl": "assets/mouse_7000.splat",
+      "camerasUrl": "assets/cameras.json",
+      "reportUrl": "assets/verification_report.json",
+      "thumbnailUrl": "assets/thumbs/mouse_7000.png",
+      "gtUrl": "assets/gt/mouse_7000.png",
+      "description": "Hiện vật đại diện cho ngôn ngữ thiết kế thiết bị ngoại vi tối giản đầu thế kỷ XXI: thân vỏ uốn cong công thái học ôm sát lòng bàn tay, bề mặt trắng mờ phản xạ nhẹ dưới ánh sáng phòng trưng bày. Bản số hóa 3D được tái dựng từ 112 góc chụp liên tiếp nhằm lưu giữ trọn vẹn đường nét và sắc độ nguyên bản.",
+      "curatorNote": "Hồ sơ minh họa mẫu (Demo Record) trong assets/artifacts.json — có thể chỉnh sửa trực tiếp hoặc nhân bản cho các hiện vật bảo tàng tiếp theo.",
+      "bounds": {
+        "minDistance": 0.4,
+        "maxDistance": 20.0
+      },
+      "curatedViews": [
+        { "label": "Toàn cảnh chính diện", "cameraIndex": 0 },
+        { "label": "Góc nghiêng 3/4", "cameraIndex": 28 },
+        { "label": "Đường cong thân máy", "cameraIndex": 56 },
+        { "label": "Mặt sau & đế", "cameraIndex": 84 }
+      ],
+      "hotspots": [
+        {
+          "id": "hs-body",
+          "label": "1",
+          "title": "Thân vỏ công thái học",
+          "description": "Độ cong vòm lưng đặc trưng giúp phân bổ đều lực tì lòng bàn tay khi thao tác trong thời gian dài.",
+          "position": [0.0, -0.74, 0.0],
+          "cameraIndex": 0
+        },
+        {
+          "id": "hs-surface",
+          "label": "2",
+          "title": "Bề mặt phủ nhám & ánh sáng",
+          "description": "Lớp nhựa ABS hoàn thiện mờ tạo vùng phản chiếu mềm theo góc nhìn — chi tiết thường khó tái dựng trên lưới đa giác truyền thống.",
+          "position": [0.15, -0.58, -0.55],
+          "cameraIndex": 28
+        },
+        {
+          "id": "hs-profile",
+          "label": "3",
+          "title": "Tiết diện cạnh bên",
+          "description": "Đường bo vát dọc hai bên hông tạo điểm tựa tự nhiên cho ngón cái và ngón áp út.",
+          "position": [-0.56, -0.38, 0.05],
+          "cameraIndex": 56
+        }
+      ],
+      "en": {
+        "name": "Digital-Era Optical Mouse (BT-3D-01)",
+        "category": "Industrial Design",
+        "era": "Early 21st Century (~2015–2025)",
+        "origin": "Digital Culture & Technology Archive (Demo Entry)",
+        "material": "Matte-finish ABS polymer, alloy & elastomer",
+        "dimensions": "11.8 × 6.4 × 3.9 cm",
+        "description": "A representative artifact of minimalist early-21st-century peripheral design, featuring an ergonomic arched shell and soft matte-white finish. Digitized from 112 multi-angle views via 3D Gaussian Splatting to preserve subtle surface shading and specular highlights.",
+        "curatorNote": "Sample museum record in assets/artifacts.json — edit or duplicate this schema for additional museum specimens.",
+        "curatedViews": [
+          { "label": "Front Overview", "cameraIndex": 0 },
+          { "label": "3/4 Perspective", "cameraIndex": 28 },
+          { "label": "Side Contour", "cameraIndex": 56 },
+          { "label": "Rear Profile", "cameraIndex": 84 }
+        ],
+        "hotspots": [
+          {
+            "id": "hs-body",
+            "label": "1",
+            "title": "Ergonomic Shell Arch",
+            "description": "Sculpted dorsal curvature engineered to distribute palm support evenly during extended use.",
+            "position": [0.0, -0.74, 0.0],
+            "cameraIndex": 0
+          },
+          {
+            "id": "hs-surface",
+            "label": "2",
+            "title": "Matte Polymer Specular Sheen",
+            "description": "Soft view-dependent highlights across the matte ABS housing preserved cleanly by 3DGS spherical harmonics.",
+            "position": [0.15, -0.58, -0.55],
+            "cameraIndex": 28
+          },
+          {
+            "id": "hs-profile",
+            "label": "3",
+            "title": "Tapered Side Bevel",
+            "description": "Contoured flank bevel providing natural finger grip geometry along the lower chassis.",
+            "position": [-0.56, -0.38, 0.05],
+            "cameraIndex": 56
+          }
+        ]
+      }
+    }
+  ]
+}
