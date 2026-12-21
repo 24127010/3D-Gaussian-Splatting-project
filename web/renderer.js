@@ -1,4 +1,6 @@
-// Self-contained WebGL2 3D Gaussian Splatting Renderer
+// Self-contained WebGL2 3D Gaussian Splatting Renderer.
+// Implements EWA screen-space covariance projection (Zwicker et al., 2001; Kerbl et al., 2023),
+// a procedural environment dome, and an optional circular pedestal with contact shadow.
 
 const VERTEX_SHADER = `#version 300 es
 precision highp float;
@@ -43,6 +45,7 @@ void main() {
   float c12 = uintBitsToFloat(t2.x);
   float c22 = uintBitsToFloat(t2.y);
 
+  // Reconstruct symmetric 3D covariance matrix (scaled by user splat scale^2)
   float s2 = u_splatScale * u_splatScale;
   mat3 Vrk = mat3(
     c00, c01, c02,
@@ -63,10 +66,12 @@ void main() {
     0.0, 0.0, 0.0
   );
 
+  // Project 3D covariance to 2D screen space via perspective Jacobian: cov = T * Vrk * T^T
   mat3 W = mat3(u_view);
   mat3 T = transpose(Jt) * W;
   mat3 cov = T * Vrk * transpose(T);
 
+  // Add 0.3px^2 low-pass filter on diagonal to prevent aliasing on sub-pixel splats
   float a = cov[0][0] + 0.3;
   float b = cov[0][1];
   float c = cov[1][1] + 0.3;
@@ -77,6 +82,7 @@ void main() {
     return;
   }
 
+  // Eigen-decomposition of 2D covariance to get ellipse major/minor axes and radii
   float mid = 0.5 * (a + c);
   float disc = sqrt(max(0.0, mid * mid - det));
   float lambda1 = mid + disc;
@@ -497,6 +503,7 @@ export class GaussianSplatRenderer {
     }
   }
 
+  // Pack each Gaussian into 3 RGBA32UI texels: (pos.xyz, rgba8), (cov00..cov11), (cov12, cov22)
   uploadSplats(data) {
     if (this.disposed || this.contextLost) return;
     this.disposeSplats();
@@ -576,6 +583,7 @@ export class GaussianSplatRenderer {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, view);
   }
 
+  // Render background dome, optional pedestal, and back-to-front instanced Gaussian quads
   render(viewMatrixColMajor, fx, fy) {
     if (this.disposed || this.contextLost) return;
 

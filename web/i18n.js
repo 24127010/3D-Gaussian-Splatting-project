@@ -1,3 +1,5 @@
+// Bilingual (Vietnamese / English) UI dictionary and artifact field localizer.
+
 export const STRINGS = {
   vi: {
     heroBadge: "🏛️ BẢO TÀNG SỐ 3D • WEBGL2",

@@ -1,7 +1,9 @@
-// Parsers for 32-byte .splat binary files and 3DGS .ply files
+// Parsers for 32-byte .splat binary files and 3DGS binary_little_endian .ply files.
+// .splat layout per Gaussian (32 bytes): pos(3*f32), scale(3*f32), rgba(4*u8), rot(4*u8).
 
-const SH_C0 = 0.28209479177387814;
+const SH_C0 = 0.28209479177387814; // 0th-order SH constant: 1 / (2 * sqrt(pi))
 
+// Build upper-triangular 3D covariance Sigma = R * S * S^T * R^T from scale & quaternion.
 function computeCov3D(s0, s1, s2, q0, q1, q2, q3, outCov, offset6) {
   const norm = Math.hypot(q0, q1, q2, q3) || 1.0;
   const r = q0 / norm;
@@ -29,6 +31,7 @@ function computeCov3D(s0, s1, s2, q0, q1, q2, q3, outCov, offset6) {
   outCov[offset6 + 5] = r20 * r20 + r21 * r21 + r22 * r22; // cov22
 }
 
+// Parse a standard 32-byte-per-splat binary buffer into typed arrays for WebGL upload.
 export function parseSplatBuffer(buffer) {
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 32) {
     throw new Error("Invalid .splat file: buffer is empty or smaller than 32 bytes.");
@@ -98,6 +101,7 @@ function findPlyHeaderEnd(u8) {
   return null;
 }
 
+// Parse a binary_little_endian 3DGS .ply buffer (handles LF and CRLF headers).
 export function parsePlyBuffer(buffer) {
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength === 0) {
     throw new Error("Invalid PLY: empty buffer.");

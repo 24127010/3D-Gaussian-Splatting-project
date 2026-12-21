@@ -1,0 +1,8 @@
+# Dependencies for scripts/extract_object_splat.py and scripts/verify_3dgs.py
+# Note: verify_3dgs.py also imports metrics helpers from reference/gaussian-splatting
+# (clone https://github.com/graphdeco-inria/gaussian-splatting into reference/gaussian-splatting).
+numpy
+torch
+torchvision
+Pillow
+plyfile

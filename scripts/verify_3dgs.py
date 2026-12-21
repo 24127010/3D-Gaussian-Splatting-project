@@ -1,3 +1,9 @@
+"""Verify a trained 3DGS output (PLY, cameras, metrics) and export a 32-byte .splat file.
+
+Requires the reference INRIA gaussian-splatting repo cloned under
+``reference/gaussian-splatting`` for ``ssim``, ``psnr``, and ``LPIPS``.
+"""
+
 import json
 import os
 import sys
@@ -18,10 +24,11 @@ from utils.image_utils import psnr  # noqa: E402
 from lpipsPyTorch.modules.lpips import LPIPS  # noqa: E402
 
 
-SH_C0 = 0.28209479177387814
+SH_C0 = 0.28209479177387814  # Zeroth-order spherical harmonic basis constant: 1 / (2 * sqrt(pi))
 
 
 def inspect_ply(ply_path: Path) -> tuple[dict, PlyData]:
+    """Read a 3DGS .ply file and summarize bounds, activated opacity, and scales."""
     plydata = PlyData.read(str(ply_path))
     v = plydata["vertex"]
     count = len(v)
@@ -59,6 +66,7 @@ def inspect_ply(ply_path: Path) -> tuple[dict, PlyData]:
 
 
 def inspect_cameras(cam_path: Path) -> dict:
+    """Summarize camera count, image resolutions, focal-length range, and positions."""
     with open(cam_path, "r", encoding="utf-8") as f:
         cams = json.load(f)
 
@@ -84,6 +92,7 @@ def inspect_cameras(cam_path: Path) -> dict:
 
 
 def compute_metrics(renders_dir: Path, gt_dir: Path) -> dict:
+    """Compute per-view and aggregate SSIM, PSNR, and (when available) LPIPS."""
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     render_files = sorted(f for f in os.listdir(renders_dir) if f.lower().endswith(".png"))
     gt_files = sorted(f for f in os.listdir(gt_dir) if f.lower().endswith(".png"))
@@ -142,6 +151,7 @@ def compute_metrics(renders_dir: Path, gt_dir: Path) -> dict:
 
 
 def export_splat(plydata: PlyData, out_path: Path) -> dict:
+    """Pack PLY Gaussians into the 32-byte web .splat format sorted by alpha * volume."""
     v = plydata["vertex"]
     n = len(v)
 

@@ -1,3 +1,7 @@
+// Application controller for the 3DGS Digital Museum:
+// dashboard catalog/filtering, WebGL2 viewer lifecycle, orbit/touch camera,
+// Cache API model fetching, Web Worker sorting, guided tour, and local .splat/.ply loading.
+
 import { parseSplatBuffer, parsePlyBuffer } from "./ply-loader.js";
 import { GaussianSplatRenderer } from "./renderer.js";
 import { STRINGS, getLocalizedArtifact } from "./i18n.js";
