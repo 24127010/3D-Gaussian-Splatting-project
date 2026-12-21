@@ -1,0 +1,10 @@
+.venv/
+downloads/
+datasets/
+reference/
+viewers/
+outputs/
+.vscode/
+__pycache__/
+*.pyc
+web/diff/
