@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo tàng Số 3D — 3DGS Virtual Museum</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== VIEW 1: MUSEUM DASHBOARD ==================== -->
+  <main id="dashboard-view" class="dashboard-view">
+    <div id="dash-ambient-bg" class="dash-ambient-bg"></div>
+    <div class="dash-spotlight" aria-hidden="true"></div>
+    <canvas id="dash-dust-canvas" class="dash-dust-canvas" aria-hidden="true"></canvas>
+
+    <div class="dash-topbar">
+      <div id="hero-badge" class="hero-badge">🏛️ BẢO TÀNG SỐ 3D • WEBGL2</div>
+      <button id="dash-lang-btn" class="btn btn-secondary" title="Đổi ngôn ngữ / Switch Language">🌐 VI</button>
+    </div>
+
+    <section class="hero-section">
+      <h1 id="museum-title" class="hero-title">Bảo tàng Số 3D — Không gian Di sản Tương tác</h1>
+      <p id="museum-subtitle" class="hero-subtitle">
+        Trải nghiệm quan sát hiện vật chân thực 360° trực tiếp trên trình duyệt bằng công nghệ 3D Gaussian Splatting.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat-card">
+          <div id="dash-total-artifacts" class="hero-stat-num">1</div>
+          <div id="stat-label-artifacts" class="hero-stat-label">Hiện vật đã số hóa</div>
+        </div>
+        <div class="hero-stat-card">
+          <div id="dash-total-categories" class="hero-stat-num">1</div>
+          <div id="stat-label-categories" class="hero-stat-label">Chuyên mục trưng bày</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-num">360°</div>
+          <div id="stat-label-interactive" class="hero-stat-label">Tương tác thời gian thực</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a id="hero-cta" href="#collection-section" class="btn btn-primary hero-cta">Khám phá Bộ sưu tập ↓</a>
+      </div>
+    </section>
+
+    <section id="collection-section" class="collection-section">
+      <div class="collection-header">
+        <div>
+          <h2 id="collection-title">Bộ sưu tập hiện vật</h2>
+          <p id="collection-sub" class="collection-sub">Chọn một mẫu vật để xem hồ sơ chi tiết hoặc bước vào không gian 3D</p>
+        </div>
+        <div class="collection-controls">
+          <input id="dash-search" type="search" placeholder="🔍 Tìm tên hiện vật, chất liệu, niên đại..." />
+          <div id="dash-categories" class="category-pills"></div>
+        </div>
+      </div>
+
+      <div id="dash-error-banner" class="dash-error-banner hidden" role="alert">
+        <span id="dash-error-text"></span>
+        <button id="dash-error-retry" class="btn btn-secondary hidden">Thử lại</button>
+      </div>
+
+      <div class="collection-layout">
+        <div id="dash-grid" class="dash-grid"></div>
+
+        <!-- Khung chữ nhật trong suốt hiển thị thông tin mẫu vật được chọn -->
+        <aside id="dash-info-card" class="glass-info-card hidden">
+          <div class="glass-info-header">
+            <span class="glass-tag" id="info-category">—</span>
+            <button id="dash-info-close" class="icon-btn" title="Đóng">✕</button>
+          </div>
+          <img id="info-thumb" class="glass-info-thumb" alt="Ảnh xem trước hiện vật" />
+          <h3 id="info-name" class="glass-info-title">—</h3>
+          <p id="info-desc" class="glass-info-desc">—</p>
+          <dl class="glass-meta-list">
+            <div><dt id="lbl-era">Niên đại</dt><dd id="info-era">—</dd></div>
+            <div><dt id="lbl-material">Chất liệu</dt><dd id="info-material">—</dd></div>
+            <div><dt id="lbl-dims">Kích thước</dt><dd id="info-dims">—</dd></div>
+            <div><dt id="lbl-origin">Xuất xứ</dt><dd id="info-origin">—</dd></div>
+          </dl>
+          <p id="info-curator" class="glass-curator-note"></p>
+          <button id="enter-3d-btn" class="btn btn-primary enter-3d-btn">
+            🧊 Quan sát mô hình 3D →
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: 3DGS VIEWER ==================== -->
+  <div id="viewer-view" class="viewer-view hidden">
+    <canvas id="glcanvas"></canvas>
+
+    <!-- 3D Projected Hotspots Layer -->
+    <div id="hotspots-layer" class="hotspots-layer"></div>
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="back-to-dash-btn" class="btn btn-secondary">← Bảo tàng</button>
+        <div class="artifact-pill">
+          <span id="artifact-name" class="artifact-pill-title">Đang tải...</span>
+          <span id="artifact-dims" class="artifact-pill-sub">—</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="viewer-lang-btn" class="btn btn-secondary" title="VI / EN">🌐 VI</button>
+        <button id="toggle-info-card-btn" class="btn btn-secondary active">ℹ️ Thông tin</button>
+        <button id="guided-tour-btn" class="btn btn-secondary">🎧 Dẫn chuyện</button>
+        <button id="auto-orbit-btn" class="btn btn-secondary">⟳ Tự xoay</button>
+        <button id="pedestal-toggle-btn" class="btn btn-secondary active">⭕ Bệ trưng bày</button>
+        <button id="hotspots-toggle-btn" class="btn btn-secondary active">📍 Chú thích</button>
+        <button id="gt-compare-btn" class="btn btn-secondary">🖼️ Ảnh gốc</button>
+        <button id="snapshot-btn" class="btn btn-secondary">📷 Chụp ảnh</button>
+        <button id="share-btn" class="btn btn-secondary">🔗 Chia sẻ</button>
+      </div>
+    </header>
+
+    <!-- Khung thông tin mẫu vật trong suốt khi đang xem 3D -->
+    <aside id="viewer-info-card" class="viewer-glass-card">
+      <div class="glass-info-header">
+        <span class="glass-tag" id="v-info-category">—</span>
+        <button id="v-info-close" class="icon-btn" title="Thu gọn">✕</button>
+      </div>
+      <h3 id="v-info-name" class="viewer-glass-title">—</h3>
+      <p id="v-info-desc" class="viewer-glass-desc">—</p>
+      <dl class="glass-meta-list compact">
+        <div><dt id="v-lbl-era">Niên đại</dt><dd id="v-info-era">—</dd></div>
+        <div><dt id="v-lbl-material">Chất liệu</dt><dd id="v-info-material">—</dd></div>
+        <div><dt id="v-lbl-dims">Kích thước</dt><dd id="v-info-dims">—</dd></div>
+      </dl>
+    </aside>
+
+    <!-- Dynamic Scale Bar -->
+    <div id="scale-bar-widget" class="scale-bar-widget">
+      <div id="scale-bar-label" class="scale-bar-label">~5 cm</div>
+      <div id="scale-bar-line" class="scale-bar-line"></div>
+    </div>
+
+    <!-- Hotspot Detail Card -->
+    <div id="hotspot-card" class="hotspot-card hidden">
+      <div class="hotspot-card-header">
+        <span id="hotspot-title" class="hotspot-card-title"></span>
+        <button id="hotspot-close" class="icon-btn" title="Đóng">✕</button>
+      </div>
+      <p id="hotspot-desc" class="hotspot-card-desc"></p>
+    </div>
+
+    <!-- Friendly Visitor Inspector -->
+    <aside id="hud" class="hud">
+      <div class="hud-header">
+        <div>
+          <div id="hud-title" class="hud-title">Bảng điều khiển tham quan</div>
+          <div id="hud-subtitle" class="hud-subtitle">Kéo chuột để xoay 360° hoặc chọn góc nhìn</div>
+        </div>
+        <button id="toggle-hud" class="icon-btn" title="Thu gọn/Mở rộng">−</button>
+      </div>
+
+      <div class="hud-body">
+        <div class="section">
+          <div id="curated-views-title" class="section-title">Góc nhìn gợi ý</div>
+          <div id="curated-views" class="curated-grid"></div>
+        </div>
+
+        <div class="section">
+          <div id="display-settings-title" class="section-title">Tùy chỉnh hiển thị</div>
+          <div class="row" style="margin-bottom: 8px;">
+            <button id="reset-cam" class="btn" style="width: 100%;">Về góc chuẩn (R)</button>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <span id="env-label" style="font-size: 11px; color: var(--muted); white-space: nowrap;">Không gian:</span>
+            <select id="env-select">
+              <option value="0">Phòng tối Spotlight</option>
+              <option value="1">Sảnh ấm Cổ vật</option>
+              <option value="2">Studio Sáng</option>
+              <option value="3">Không gian Đêm</option>
+            </select>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <span id="quality-label" style="font-size: 11px; color: var(--muted); white-space: nowrap;">Độ nét:</span>
+            <select id="quality-select">
+              <option value="auto">Tự động (Cân bằng)</option>
+              <option value="high">Sắc nét tối đa</option>
+              <option value="eco">Mượt cho di động</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input id="voice-toggle" type="checkbox" checked />
+            <span id="voice-label">Giọng đọc thuyết minh</span>
+          </label>
+          <button id="show-guide-btn" class="btn btn-secondary" style="width: 100%; margin-top: 8px;">
+            ❓ Xem lại hướng dẫn điều khiển
+          </button>
+        </div>
+
+        <div class="section">
+          <button id="tech-toggle-btn" class="tech-toggle-btn">
+            <span id="tech-mode-title">⚙️ Chế độ Kỹ thuật (3DGS)</span>
+            <span id="tech-arrow">▸</span>
+          </button>
+          <div id="tech-panel" class="tech-panel hidden">
+            <div class="stats-grid" style="margin-bottom: 10px;">
+              <div class="stat">
+                <div class="stat-label">Splats</div>
+                <div id="stat-splats" class="stat-value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">FPS</div>
+                <div id="stat-fps" class="stat-value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Sort Time</div>
+                <div id="stat-sort" class="stat-value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">PSNR</div>
+                <div id="stat-psnr" class="stat-value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">SSIM</div>
+                <div id="stat-ssim" class="stat-value">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">LPIPS</div>
+                <div id="stat-lpips" class="stat-value">—</div>
+              </div>
+            </div>
+
+            <div class="section-title">Camera Presets (cameras.json)</div>
+            <div class="row" style="margin-bottom: 8px;">
+              <button id="prev-cam" class="btn btn-secondary" title="Camera trước">◀</button>
+              <select id="cam-select"></select>
+              <button id="next-cam" class="btn btn-secondary" title="Camera tiếp">▶</button>
+            </div>
+
+            <div class="section-title">Splat Scale</div>
+            <div class="slider-row" style="margin-bottom: 8px;">
+              <input id="scale-slider" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+              <span id="scale-val" style="min-width: 38px; text-align: right;">1.00x</span>
+            </div>
+
+            <div id="drop-zone" class="drop-zone">
+              Kéo thả <code>.splat</code> / <code>.ply</code> cục bộ
+            </div>
+            <input id="file-input" type="file" accept=".splat,.ply" hidden />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Onboarding Hướng dẫn điều khiển 5-10 giây (kèm SVG minh họa chuột + localStorage) -->
+    <div id="onboarding-overlay" class="onboarding-overlay hidden">
+      <div class="onboarding-card">
+        <div class="onboarding-head">
+          <h2 id="guide-heading">Hướng dẫn thao tác mô hình 3D</h2>
+          <p id="onboarding-subtitle">Đang chuẩn bị không gian 3D cho bạn...</p>
+        </div>
+
+        <div class="mouse-guides-grid">
+          <div class="mouse-guide-item">
+            <svg viewBox="0 0 80 96" class="mouse-svg" aria-hidden="true">
+              <rect x="16" y="14" width="48" height="68" rx="24" fill="#182234" stroke="#475569" stroke-width="2.5"/>
+              <path d="M16 38 C16 22 27 14 40 14 L40 44 L16 44 Z" fill="#3b82f6"/>
+              <line x1="40" y1="14" x2="40" y2="44" stroke="#64748b" stroke-width="2"/>
+              <line x1="16" y1="44" x2="64" y2="44" stroke="#64748b" stroke-width="2"/>
+              <rect x="37" y="24" width="6" height="12" rx="3" fill="#94a3b8"/>
+              <path d="M8 8 C22 2 58 2 72 8" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+              <polygon points="72,8 65,4 67,11" fill="#60a5fa"/>
+            </svg>
+            <div id="guide-left-title" class="guide-title">Chuột trái + Kéo</div>
+            <div id="guide-left-desc" class="guide-desc">Xoay 360° quanh hiện vật (hoặc vuốt 1 ngón trên điện thoại)</div>
+          </div>
+
+          <div class="mouse-guide-item">
+            <svg viewBox="0 0 80 96" class="mouse-svg" aria-hidden="true">
+              <rect x="16" y="14" width="48" height="68" rx="24" fill="#182234" stroke="#475569" stroke-width="2.5"/>
+              <path d="M40 14 C53 14 64 22 64 38 L64 44 L40 44 Z" fill="#f59e0b"/>
+              <line x1="40" y1="14" x2="40" y2="44" stroke="#64748b" stroke-width="2"/>
+              <line x1="16" y1="44" x2="64" y2="44" stroke="#64748b" stroke-width="2"/>
+              <rect x="37" y="24" width="6" height="12" rx="3" fill="#94a3b8"/>
+              <path d="M28 6 L52 6 M40 1 L40 11" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div id="guide-right-title" class="guide-title">Chuột phải + Kéo</div>
+            <div id="guide-right-desc" class="guide-desc">Di chuyển khung hình sang trái/phải/lên/xuống (hoặc Shift + Kéo)</div>
+          </div>
+
+          <div class="mouse-guide-item">
+            <svg viewBox="0 0 80 96" class="mouse-svg" aria-hidden="true">
+              <rect x="16" y="14" width="48" height="68" rx="24" fill="#182234" stroke="#475569" stroke-width="2.5"/>
+              <line x1="40" y1="14" x2="40" y2="44" stroke="#64748b" stroke-width="2"/>
+              <line x1="16" y1="44" x2="64" y2="44" stroke="#64748b" stroke-width="2"/>
+              <rect x="35" y="21" width="10" height="16" rx="5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+              <path d="M40 2 L35 8 H45 Z M40 94 L35 88 H45 Z" fill="#34d399"/>
+            </svg>
+            <div id="guide-wheel-title" class="guide-title">Cuộn con lăn chuột</div>
+            <div id="guide-wheel-desc" class="guide-desc">Phóng to soi chi tiết hoặc thu nhỏ (hoặc chụm 2 ngón tay)</div>
+          </div>
+        </div>
+
+        <div class="onboarding-progress-wrap">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="loading-detail" class="loading-detail">Đang tải dữ liệu 3D...</div>
+        </div>
+
+        <div class="onboarding-footer">
+          <label class="checkbox-row">
+            <input id="onboarding-dont-show" type="checkbox" />
+            <span id="dont-show-label">Không hiện lại hướng dẫn ở những lần sau</span>
+          </label>
+          <div class="row">
+            <span id="onboarding-countdown" class="countdown-text">Tự động vào xem sau 6s</span>
+            <button id="onboarding-skip-btn" class="btn btn-primary" disabled>Đang tải...</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GT Comparison Modal -->
+    <div id="gt-modal" class="gallery-drawer hidden">
+      <div class="gt-panel">
+        <div class="gallery-header">
+          <div>
+            <h2 id="gt-title">🖼️ Đối chiếu ảnh chụp gốc (Ground Truth)</h2>
+            <p id="gt-caption" class="gallery-sub">Ảnh chụp thực tế dùng làm đầu vào tái dựng 3DGS</p>
+          </div>
+          <button id="close-gt-btn" class="icon-btn" title="Đóng">✕</button>
+        </div>
+        <div class="gt-body">
+          <img id="gt-image" alt="Ground Truth Reference" />
+        </div>
+      </div>
+    </div>
+
+    <div id="status-bar" class="status-bar">Đang khởi tạo...</div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
